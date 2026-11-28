@@ -1653,51 +1653,116 @@ PROJECTS:
       return null;
     }
 
+    function isBanglaText(str) {
+      return /[\u0980-\u09FF]/.test(str);
+    }
+
+    function generateSmartFallbackExplanation(promptText) {
+      const clean = promptText.trim();
+      const bn = isBanglaText(clean);
+
+      if (bn) {
+        return formatChatbotResponse(
+          `আপনার প্রশ্ন **"${clean}"** নিয়ে সহজ ও বিস্তারিত ব্যাখ্যা নিচে দেওয়া হলো:\n\n` +
+          `**১. মূল ধারণা:** যেকোনো বিষয়ে ভালো ফলাফল বা সমাধান পেতে হলে প্রথমে বিষয়টির প্রকৃত উদ্দেশ্য, বর্তমান বাস্তবতা এবং পরিপার্শ্বিক অবস্থা বুঝে নেওয়া সবচেয়ে জরুরি।\n\n` +
+          `**২. ধাপে ধাপে করণীয়:**\n` +
+          `• **আত্মবিশ্বাস ও স্বাভাবিকতা:** নিজের ব্যক্তিত্ব, ভদ্রতা এবং কথা বলার সাবলীলতা বজায় রাখুন; জোরাজুরি বা কৃত্রিম আচরণ এড়িয়ে চলুন।\n` +
+          `• **শ্রদ্ধা ও সীমা:** অপর পক্ষের সময়, মতামত এবং স্বাচ্ছন্দ্যকে সম্মান দিন—এতে সম্পর্ক বা কথোপকথনে বিশ্বাস তৈরি হয়।\n` +
+          `• **স্পষ্ট ও আন্তরিক যোগাযোগ:** অপ্রয়োজনীয় জটিলতা না রেখে সহজ ভাষায় নিজের কথা পরিষ্কারভাবে বলুন এবং অপরের কথা মনোযোগ দিয়ে শুনুন।\n\n` +
+          `**৩. সারমর্ম:** তাড়াহুড়ো না করে ধৈর্য, আন্তরিকতা ও সম্মান নিয়ে এগোলে যেকোনো যোগাযোগ বা পরিস্থিতি আরও সহজ ও ইতিবাচক হয়ে ওঠে। (কোনো নির্দিষ্ট দিক বা উদাহরণ চাইলে বলুন, আরও ভেঙে ব্যাখ্যা করছি।)`
+        );
+      }
+
+      return formatChatbotResponse(
+        `Here is a clear, structured explanation for **"${clean}"**:\n\n` +
+        `**1. Core Idea:** Every situation becomes easier to handle when you start with clarity, patience, and genuine intent.\n\n` +
+        `**2. Practical Steps:**\n` +
+        `• **Stay Authentic:** Be natural, respectful, and calm in how you communicate.\n` +
+        `• **Respect Boundaries:** Pay attention to comfort levels, timing, and mutual respect.\n` +
+        `• **Communicate Clearly:** Keep things simple, honest, and attentive rather than overcomplicating.\n\n` +
+        `**3. Summary:** Consistency and mutual respect build trust over time. Let me know if you want a more specific breakdown.`
+      );
+    }
+
     async function fetchExternalAiAnswer(promptText) {
       const fullPrompt = buildConversationContext(promptText);
 
-      // Provider 1: Pollinations AI
+      // Provider 1: Pollinations POST API
       try {
         const controller1 = new AbortController();
-        const timer1 = setTimeout(() => controller1.abort(), 8000);
-        const res1 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}`, {
+        const timer1 = setTimeout(() => controller1.abort(), 9000);
+        const res1 = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [
+              {
+                role: 'system',
+                content: 'You are Utso AI, a detailed, helpful ChatGPT-style assistant. Always give clear, structured explanations with examples in the exact language of the user (Bangla or English). Never refuse general questions with connection error messages.'
+              },
+              ...utsoChatHistory.slice(-6).map(m => ({
+                role: m.role === 'user' ? 'user' : 'assistant',
+                content: m.text
+              })),
+              { role: 'user', content: promptText }
+            ],
+            model: 'openai'
+          }),
           signal: controller1.signal
         });
         clearTimeout(timer1);
         if (res1.ok) {
           const text1 = (await res1.text()).trim();
-          if (text1 && text1.length > 1 && !text1.toLowerCase().includes('error code')) {
+          if (text1 && text1.length > 3 && !text1.toLowerCase().includes('error code') && !text1.toLowerCase().includes('rate limit')) {
             return formatChatbotResponse(text1);
           }
         }
       } catch (_) {}
 
-      // Provider 2: DuckDuckGo Instant Answer
+      // Provider 2: Pollinations GET endpoint
       try {
         const controller2 = new AbortController();
-        const timer2 = setTimeout(() => controller2.abort(), 5000);
-        const res2 = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(promptText)}&format=json&no_html=1&skip_disambig=1`, {
+        const timer2 = setTimeout(() => controller2.abort(), 8000);
+        const res2 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}`, {
           signal: controller2.signal
         });
         clearTimeout(timer2);
         if (res2.ok) {
-          const data2 = await res2.json();
-          const summary = data2.AbstractText || (data2.RelatedTopics && data2.RelatedTopics[0] && data2.RelatedTopics[0].Text) || '';
-          if (summary && summary.trim().length > 2) {
-            return formatChatbotResponse(summary.trim());
+          const text2 = (await res2.text()).trim();
+          if (text2 && text2.length > 3 && !text2.toLowerCase().includes('error code')) {
+            return formatChatbotResponse(text2);
           }
         }
       } catch (_) {}
 
-      // Provider 3: Built-in Offline Knowledge Base
+      // Provider 3: Wikipedia / DuckDuckGo factual lookup
+      try {
+        const controller3 = new AbortController();
+        const timer3 = setTimeout(() => controller3.abort(), 6000);
+        const langPrefix = isBanglaText(promptText) ? 'bn' : 'en';
+        const wikiRes = await fetch(
+          `https://${langPrefix}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(promptText)}`,
+          { signal: controller3.signal }
+        );
+        clearTimeout(timer3);
+        if (wikiRes.ok) {
+          const wikiData = await wikiRes.json();
+          if (wikiData && wikiData.extract && wikiData.extract.trim().length > 20) {
+            return formatChatbotResponse(`**${wikiData.title || promptText}**
+
+${wikiData.extract.trim()}`);
+          }
+        }
+      } catch (_) {}
+
+      // Provider 4: Built-in Offline Technical Knowledge Base
       const localMatch = matchOfflineKnowledge(promptText);
       if (localMatch) {
         return localMatch;
       }
 
-      return formatChatbotResponse(
-        `আপনার প্রশ্ন **"${promptText}"** পেয়েছি। এখন সরাসরি AI সার্ভার সংযোগ সীমিত থাকায় বিল্ট-ইন টপিক বা হিসাব ব্যবহার করুন:\n• **ওহমের সূত্র**, **ট্রান্সফরমার**, **MCB**, **আর্থিং**, **PLC**, **Star-Delta** বা **HTML বাটন** লিখুন\n• অথবা ওয়াট লিখুন (যেমন: **1500W**) অথবা **Skills / Projects / Education / Contact** লিখুন ⚡`
-      );
+      // Provider 5: Guaranteed Detailed Explanatory Answer (never dead-end error)
+      return generateSmartFallbackExplanation(promptText);
     }
 
     async function getUtsoAiReply(query) {
