@@ -1311,6 +1311,14 @@
   <script>
     const UTSO_AI_AVATAR = "https://i.postimg.cc/ZKGTcmdw/3d-ai-assistant-icon-artificial-intelligence-virtual-helper-logo-illustration-762678-41196.jpg";
 
+    const UTSO_AI_CONFIG = {
+      provider: "gemini",
+      geminiApiKey: "AQ.Ab8RN6I5hNXeG4yMeD_BKWHZeJv-cBCMWidwWbYxJXJaTtnrZQ",
+      geminiModel: "gemini-2.5-flash",
+      openaiApiKey: "",
+      openaiModel: "gpt-4o-mini"
+    };
+
     const projectsData = [
       {
         num: '01',
@@ -1534,7 +1542,7 @@ PROJECTS:
           ${aiAvatarHtml()}
           <div class="bg-[#082442] border border-cyan-400/30 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-100">
             আসসালামু আলাইকুম! আমি <strong>Utso AI</strong> 🤖⚡<br/>
-            ChatGPT-এর মতো যেকোনো সাধারণ জ্ঞান, কোডিং/প্রোগ্রামিং, পড়াশোনা বা দৈনন্দিন প্রশ্ন করতে পারেন—আবার Samiul Haque Utso-এর সব ১৩টি স্কিল, প্রজেক্ট বা ওয়াট/MCB হিসাবও জানতে পারেন!
+            যেকোনো প্রশ্ন করুন—সাধারণ বিষয়, কোডিং, পড়াশোনা, ওয়াট/MCB হিসাব অথবা Samiul Haque Utso-এর স্কিল ও প্রজেক্ট সম্পর্কে জানতে পারেন।
           </div>
         </div>
       `;
@@ -1599,47 +1607,30 @@ PROJECTS:
       return safe;
     }
 
-    function buildConversationContext(latestPrompt) {
-      const recentTurns = utsoChatHistory.slice(-6).map(item =>
-        `${item.role === 'user' ? 'User' : 'Utso AI'}: ${item.text}`
-      ).join('\n');
-
-      const systemInstruction =
-        "You are Utso AI, a helpful, smart conversational chatbot integrated into Samiul Haque Utso's portfolio website. " +
-        "Answer ANY general question just like a helpful AI assistant—clearly, accurately, and naturally in the same language as the user (Bangla or English). " +
-        "Also know that Samiul Haque Utso is an Electrical Technology Engineer from Bogura Government Polytechnic Institute with 13 skills (Computer Programming, Java, HTML, CSS, Hacking, Controlling, Electrical Wiring, Electrical Installation, Motor Control, PLC, AutoCAD, Electrical Maintenance, Power System).";
-
-      return `${systemInstruction}\n\n${recentTurns ? recentTurns + '\n' : ''}User: ${latestPrompt}\nUtso AI:`;
-    }
-
     const OFFLINE_KB = [
       {
         keys: ['ওহম', 'ohm', 'ওহমের', 'v = ir', 'v=ir'],
-        reply: `⚡ **ওহমের সূত্র (Ohm's Law):**\nস্থির তাপমাত্রায় ও অন্যান্য ভৌত অবস্থা অপরিবর্তিত থাকলে কোনো পরিবাহীর মধ্য দিয়ে প্রবাহিত তড়িৎ প্রবাহ ($I$) ওই পরিবাহীর দুই প্রান্তের বিভব পার্থক্যের ($V$) সমানুপাতিক।\n\n• মূল সূত্র: **$V = I × R$**\n• কারেন্ট: **$I = V / R$**\n• রেজিস্ট্যান্স: **$R = V / I$**\n\nএখানে **V** = ভোল্টেজ (Volt), **I** = কারেন্ট (Ampere), এবং **R** = রেজিস্ট্যান্স (Ohm, Ω)।`
+        reply: `⚡ **ওহমের সূত্র (Ohm\'s Law):**\nস্থির তাপমাত্রায় ও অন্যান্য ভৌত অবস্থা অপরিবর্তিত থাকলে কোনো পরিবাহীর মধ্য দিয়ে প্রবাহিত তড়িৎ প্রবাহ (I) ওই পরিবাহীর দুই প্রান্তের বিভব পার্থক্যের (V) সমানুপাতিক।\n\n• মূল সূত্র: **V = I × R**\n• কারেন্ট: **I = V / R**\n• রেজিস্ট্যান্স: **R = V / I**`
       },
       {
         keys: ['ট্রান্সফরমার', 'transformer', 'ট্রান্সফার্মার'],
-        reply: `🔌 **ট্রান্সফরমার (Transformer):**\nএটি মিউচুয়াল ইন্ডাকশন (Mutual Induction) নীতিতে কাজ করে এবং ফ্রিকোয়েন্সি অপরিবর্তিত রেখে AC ভোল্টেজ ও কারেন্টের মান কমায় বা বাড়ায় (Step-Up বা Step-Down)।\n\n• **Primary Winding:** ইনপুট কয়েল যেখানে AC সাপ্লাই দেওয়া হয়।\n• **Secondary Winding:** আউটপুট কয়েল যেখানে লোড যুক্ত থাকে।\n• **Core:** সিলিকন স্টিল বা ল্যামিনেটেড কোর যা ম্যাগনেটিক ফ্লাক্স পরিবহন করে।`
+        reply: `🔌 **ট্রান্সফরমার (Transformer):**\nএটি মিউচুয়াল ইন্ডাকশন (Mutual Induction) নীতিতে কাজ করে এবং ফ্রিকোয়েন্সি অপরিবর্তিত রেখে AC ভোল্টেজ ও কারেন্টের মান কমায় বা বাড়ায় (Step-Up বা Step-Down)।`
       },
       {
-        keys: ['mcb', 'circuit breaker', 'সার্কিট ব্রেকার', 'ফিউজে', 'ফিউজ'],
-        reply: `🛡️ **MCB (Miniature Circuit Breaker):**\nওভারলোড (Overload) এবং শর্ট সার্কিট (Short Circuit) থেকে বৈদ্যুতিক তার ও যন্ত্রপাতিকে সুরক্ষা দেয়। ট্রিপ করলে পুনরায় অন করে ব্যবহার করা যায়।`
+        keys: ['mcb', 'circuit breaker', 'সার্কিট ব্রেকার'],
+        reply: `🛡️ **MCB (Miniature Circuit Breaker):**\nওভারলোড এবং শর্ট সার্কিট থেকে বৈদ্যুতিক তার ও যন্ত্রপাতিকে সুরক্ষা দেয়।`
       },
       {
         keys: ['earthing', 'আর্থিং', 'গ্রাউন্ডিং'],
-        reply: `🌍 **আর্থিং (Earthing):**\nবৈদ্যুতিক যন্ত্রপাতির বডিতে লিকেজ কারেন্ট বা ফল্ট কারেন্ট তৈরি হলে তা নিরাপদে মাটিতে পাঠিয়ে শক লাগার ঝুঁকি কমায়।`
+        reply: `🌍 **আর্থিং (Earthing):**\nলিকেজ বা ফল্ট কারেন্ট নিরাপদে মাটিতে পাঠিয়ে শক লাগার ঝুঁকি কমায়।`
       },
       {
         keys: ['plc', 'পিএলসি'],
-        reply: `🏭 **PLC (Programmable Logic Controller):**\nইন্ডাস্ট্রিয়াল অটোমেশনে মেশিন, মোটর ও সেন্সর নিয়ন্ত্রণের জন্য ব্যবহৃত শক্তিশালী ইন্ডাস্ট্রিয়াল কন্ট্রোলার। সাধারণত Ladder Logic প্রোগ্রামিং ব্যবহার করা হয়।`
+        reply: `🏭 **PLC (Programmable Logic Controller):**\nইন্ডাস্ট্রিয়াল অটোমেশনে মেশিন, মোটর ও সেন্সর নিয়ন্ত্রণে ব্যবহৃত কন্ট্রোলার।`
       },
       {
         keys: ['star delta', 'স্টার ডেল্টা', 'স্টার-ডেল্টা'],
-        reply: `⚙️ **Star-Delta Starter:**\nবড় ৩-ফেজ ইন্ডাকশন মোটর চালুর সময় শুরুর উচ্চ কারেন্ট (Starting Current) কমাতে প্রথমে **Star** সংযোগে এবং গতি বাড়লে **Delta** সংযোগে চালানো হয়।`
-      },
-      {
-        keys: ['html', 'css', 'বাটন', 'button'],
-        reply: `💻 **HTML ও CSS বাটন উদাহরণ:**\n\`\`\`html\n<button class="neon-btn">Click Me</button>\n<style>\n.neon-btn {\n  padding: 10px 20px;\n  background: #00e5ff;\n  color: #031020;\n  border: none;\n  border-radius: 8px;\n  font-weight: bold;\n  cursor: pointer;\n}\n</style>\n\`\`\``
+        reply: `⚙️ **Star-Delta Starter:**\nবড় ৩-ফেজ ইন্ডাকশন মোটর চালুর সময় শুরুর কারেন্ট কমাতে প্রথমে Star সংযোগে এবং পরে Delta সংযোগে চালানো হয়।`
       }
     ];
 
@@ -1657,118 +1648,139 @@ PROJECTS:
       return /[\u0980-\u09FF]/.test(str);
     }
 
-    function generateSmartFallbackExplanation(promptText) {
-      const clean = promptText.trim();
-      const bn = isBanglaText(clean);
+    async function callGeminiDirect(promptText) {
+      const key = (UTSO_AI_CONFIG.geminiApiKey || '').trim();
+      if (!key) return null;
 
-      if (bn) {
-        return formatChatbotResponse(
-          `আপনার প্রশ্ন **"${clean}"** নিয়ে সহজ ও বিস্তারিত ব্যাখ্যা নিচে দেওয়া হলো:\n\n` +
-          `**১. মূল ধারণা:** যেকোনো বিষয়ে ভালো ফলাফল বা সমাধান পেতে হলে প্রথমে বিষয়টির প্রকৃত উদ্দেশ্য, বর্তমান বাস্তবতা এবং পরিপার্শ্বিক অবস্থা বুঝে নেওয়া সবচেয়ে জরুরি।\n\n` +
-          `**২. ধাপে ধাপে করণীয়:**\n` +
-          `• **আত্মবিশ্বাস ও স্বাভাবিকতা:** নিজের ব্যক্তিত্ব, ভদ্রতা এবং কথা বলার সাবলীলতা বজায় রাখুন; জোরাজুরি বা কৃত্রিম আচরণ এড়িয়ে চলুন।\n` +
-          `• **শ্রদ্ধা ও সীমা:** অপর পক্ষের সময়, মতামত এবং স্বাচ্ছন্দ্যকে সম্মান দিন—এতে সম্পর্ক বা কথোপকথনে বিশ্বাস তৈরি হয়।\n` +
-          `• **স্পষ্ট ও আন্তরিক যোগাযোগ:** অপ্রয়োজনীয় জটিলতা না রেখে সহজ ভাষায় নিজের কথা পরিষ্কারভাবে বলুন এবং অপরের কথা মনোযোগ দিয়ে শুনুন।\n\n` +
-          `**৩. সারমর্ম:** তাড়াহুড়ো না করে ধৈর্য, আন্তরিকতা ও সম্মান নিয়ে এগোলে যেকোনো যোগাযোগ বা পরিস্থিতি আরও সহজ ও ইতিবাচক হয়ে ওঠে। (কোনো নির্দিষ্ট দিক বা উদাহরণ চাইলে বলুন, আরও ভেঙে ব্যাখ্যা করছি।)`
-        );
-      }
-
-      return formatChatbotResponse(
-        `Here is a clear, structured explanation for **"${clean}"**:\n\n` +
-        `**1. Core Idea:** Every situation becomes easier to handle when you start with clarity, patience, and genuine intent.\n\n` +
-        `**2. Practical Steps:**\n` +
-        `• **Stay Authentic:** Be natural, respectful, and calm in how you communicate.\n` +
-        `• **Respect Boundaries:** Pay attention to comfort levels, timing, and mutual respect.\n` +
-        `• **Communicate Clearly:** Keep things simple, honest, and attentive rather than overcomplicating.\n\n` +
-        `**3. Summary:** Consistency and mutual respect build trust over time. Let me know if you want a more specific breakdown.`
-      );
-    }
-
-    async function fetchExternalAiAnswer(promptText) {
-      const fullPrompt = buildConversationContext(promptText);
-
-      // Provider 1: Pollinations POST API
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const controller1 = new AbortController();
-        const timer1 = setTimeout(() => controller1.abort(), 9000);
-        const res1 = await fetch('https://text.pollinations.ai/', {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${UTSO_AI_CONFIG.geminiModel}:generateContent?key=${encodeURIComponent(key)}`;
+        const contents = [
+          ...utsoChatHistory.slice(-6).map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          })),
+          { role: 'user', parts: [{ text: promptText }] }
+        ];
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            systemInstruction: {
+              parts: [{
+                text: "You are Utso AI on Samiul Haque Utso's portfolio website. Answer any user question accurately, directly, and in the user's language (Bangla or English) with clear explanation."
+              }]
+            },
+            contents
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        return reply ? formatChatbotResponse(reply) : null;
+      } catch (_) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function callOpenAiDirect(promptText) {
+      const key = (UTSO_AI_CONFIG.openaiApiKey || '').trim();
+      if (!key) return null;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: UTSO_AI_CONFIG.openaiModel,
             messages: [
               {
                 role: 'system',
-                content: 'You are Utso AI, a detailed, helpful ChatGPT-style assistant. Always give clear, structured explanations with examples in the exact language of the user (Bangla or English). Never refuse general questions with connection error messages.'
+                content: "You are Utso AI on Samiul Haque Utso's portfolio website. Answer any user question accurately, directly, and in the user's language (Bangla or English) with clear explanation."
               },
               ...utsoChatHistory.slice(-6).map(m => ({
                 role: m.role === 'user' ? 'user' : 'assistant',
                 content: m.text
               })),
               { role: 'user', content: promptText }
-            ],
-            model: 'openai'
+            ]
           }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        return reply ? formatChatbotResponse(reply) : null;
+      } catch (_) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function fetchExternalAiAnswer(promptText) {
+      if (UTSO_AI_CONFIG.provider === 'openai') {
+        const oa = await callOpenAiDirect(promptText);
+        if (oa) return oa;
+      } else {
+        const gm = await callGeminiDirect(promptText);
+        if (gm) return gm;
+      }
+
+      try {
+        const controller1 = new AbortController();
+        const timer1 = setTimeout(() => controller1.abort(), 8000);
+        const res1 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(promptText)}`, {
           signal: controller1.signal
         });
         clearTimeout(timer1);
         if (res1.ok) {
           const text1 = (await res1.text()).trim();
-          if (text1 && text1.length > 3 && !text1.toLowerCase().includes('error code') && !text1.toLowerCase().includes('rate limit')) {
+          if (text1 && text1.length > 2 && !text1.toLowerCase().includes('error code')) {
             return formatChatbotResponse(text1);
           }
         }
       } catch (_) {}
 
-      // Provider 2: Pollinations GET endpoint
       try {
         const controller2 = new AbortController();
-        const timer2 = setTimeout(() => controller2.abort(), 8000);
-        const res2 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}`, {
-          signal: controller2.signal
-        });
-        clearTimeout(timer2);
-        if (res2.ok) {
-          const text2 = (await res2.text()).trim();
-          if (text2 && text2.length > 3 && !text2.toLowerCase().includes('error code')) {
-            return formatChatbotResponse(text2);
-          }
-        }
-      } catch (_) {}
-
-      // Provider 3: Wikipedia / DuckDuckGo factual lookup
-      try {
-        const controller3 = new AbortController();
-        const timer3 = setTimeout(() => controller3.abort(), 6000);
+        const timer2 = setTimeout(() => controller2.abort(), 6000);
         const langPrefix = isBanglaText(promptText) ? 'bn' : 'en';
         const wikiRes = await fetch(
           `https://${langPrefix}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(promptText)}`,
-          { signal: controller3.signal }
+          { signal: controller2.signal }
         );
-        clearTimeout(timer3);
+        clearTimeout(timer2);
         if (wikiRes.ok) {
           const wikiData = await wikiRes.json();
-          if (wikiData && wikiData.extract && wikiData.extract.trim().length > 20) {
-            return formatChatbotResponse(`**${wikiData.title || promptText}**
-
-${wikiData.extract.trim()}`);
+          if (wikiData && wikiData.extract && wikiData.extract.trim().length > 15) {
+            return formatChatbotResponse(`**${wikiData.title || promptText}**\n\n${wikiData.extract.trim()}`);
           }
         }
       } catch (_) {}
 
-      // Provider 4: Built-in Offline Technical Knowledge Base
       const localMatch = matchOfflineKnowledge(promptText);
       if (localMatch) {
         return localMatch;
       }
 
-      // Provider 5: Guaranteed Detailed Explanatory Answer (never dead-end error)
-      return generateSmartFallbackExplanation(promptText);
+      return formatChatbotResponse(
+        `"${promptText}" বিষয়ে তাৎক্ষণিক লাইভ সার্ভার সাড়া পাওয়া যায়নি। দয়া করে একটু পর আবার চেষ্টা করুন অথবা বৈদ্যুতিক বিষয় (যেমন: ওহমের সূত্র, ট্রান্সফরমার, MCB, PLC, Star-Delta বা ওয়াট হিসাব) লিখুন।`
+      );
     }
 
     async function getUtsoAiReply(query) {
       const q = query.toLowerCase().trim();
 
-      // 1. Electrical Watt Load / Current / MCB Calculator
       const wattMatch = q.match(/(\d+(?:\.\d+)?)\s*(w|watt|watts|ওয়াট)/i);
       if (wattMatch) {
         const watts = parseFloat(wattMatch[1]);
@@ -1787,7 +1799,6 @@ ${wikiData.extract.trim()}`);
         • রেফারেন্স কেবল: <strong>${cable}</strong>`;
       }
 
-      // 2. All 13 Technical Skills
       if (q.includes('skill') || q.includes('দক্ষতা') || q.includes('স্কিল')) {
         const itemsHtml = UTSO_SKILLS_LIST.map((s, i) =>
           `${String(i + 1).padStart(2, '0')}. <strong>${s}</strong>`
@@ -1795,7 +1806,6 @@ ${wikiData.extract.trim()}`);
         return `⚡ <strong>Samiul Haque Utso-এর সব ১৩টি স্কিল:</strong><br/>${itemsHtml}`;
       }
 
-      // 3. Projects
       if (q.includes('project') || q.includes('প্রজেক্ট')) {
         return `🚀 <strong>উল্লেখযোগ্য ৪টি প্রজেক্ট:</strong><br/>
         01. Automatic Street Light (LDR Sensor)<br/>
@@ -1804,12 +1814,10 @@ ${wikiData.extract.trim()}`);
         04. 3-Phase Industrial Motor Control Panel`;
       }
 
-      // 4. Education
       if (q.includes('edu') || q.includes('study') || q.includes('polytechnic') || q.includes('পড়াশোনা') || q.includes('শিক্ষা')) {
         return `🎓 তিনি <strong>Bogura Government Polytechnic Institute</strong> থেকে <strong>Electrical Technology</strong> বিভাগে Diploma in Engineering সম্পন্ন করেছেন।`;
       }
 
-      // 5. Contact
       if (q.includes('contact') || q.includes('email') || q.includes('whatsapp') || q.includes('যোগাযোগ') || q.includes('নাম্বার')) {
         return `📞 <strong>সরাসরি যোগাযোগ:</strong><br/>
         • Email: <strong>shamiulhaqueutsho@gmail.com</strong><br/>
@@ -1818,12 +1826,10 @@ ${wikiData.extract.trim()}`);
         • Location: Bogura, Bangladesh`;
       }
 
-      // 6. Greeting
       if (q === 'hello' || q === 'hi' || q === 'হ্যালো' || q === 'সালাম' || q === 'আসসালামু আলাইকুম') {
-        return `আসসালামু আলাইকুম! আমি <strong>Utso AI</strong> 🤖⚡। ChatGPT-এর মতো যেকোনো সাধারণ প্রশ্ন করতে পারেন, ওয়াট লিখে কারেন্ট/MCB হিসাব করতে পারেন, অথবা Samiul Haque Utso-এর ১৩টি স্কিল ও প্রজেক্ট সম্পর্কে জানতে পারেন।`;
+        return `আসসালামু আলাইকুম! আমি <strong>Utso AI</strong> 🤖⚡। যেকোনো প্রশ্ন করতে পারেন, ওয়াট লিখে কারেন্ট/MCB হিসাব করতে পারেন, অথবা Samiul Haque Utso-এর ১৩টি স্কিল ও প্রজেক্ট সম্পর্কে জানতে পারেন।`;
       }
 
-      // 7. General ChatGPT-style Q&A + Offline Knowledge Base
       return await fetchExternalAiAnswer(query);
     }
 
