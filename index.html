@@ -60,19 +60,19 @@
           "name": "Bogura Government Polytechnic Institute"
         },
         "knowsAbout": [
-          "Electrical Technology",
-          "Electrical Wiring",
-          "Electrical Installation",
-          "Motor Control",
-          "Controlling",
-          "PLC",
-          "AutoCAD",
-          "Electrical Maintenance",
-          "Power System",
           "Computer Programming",
           "Java",
           "HTML",
-          "CSS"
+          "CSS",
+          "Hacking & Cybersecurity",
+          "Controlling",
+          "Electrical Wiring",
+          "Electrical Installation",
+          "Motor Control",
+          "PLC",
+          "AutoCAD",
+          "Electrical Maintenance",
+          "Power System"
         ],
         "sameAs": [
           "https://www.facebook.com/profile.php?id=61594919335590",
@@ -340,6 +340,39 @@
       box-shadow: 0 0 10px #00e5ff;
     }
 
+    /* Utso AI Always-Visible Floating Dock */
+    #utsoAiDock {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      transform: translateZ(0);
+    }
+
+    .utso-ai-fab {
+      background: linear-gradient(135deg, #041d36 0%, #072c4d 100%);
+      border: 1.5px solid #00e5ff;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.55), inset 0 0 10px rgba(0, 229, 255, 0.25);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .utso-ai-fab:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.85), inset 0 0 14px rgba(0, 229, 255, 0.4);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .ai-online-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
     ::-webkit-scrollbar {
       width: 8px;
     }
@@ -405,7 +438,7 @@
   </div>
 
   <!-- Main Container -->
-  <div class="relative z-10 max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 pb-6">
+  <div class="relative z-10 max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 pb-20">
 
     <!-- 1. TOP NAVBAR -->
     <header class="sticky top-0 z-40 pt-3 pb-2 backdrop-blur-md bg-[#030b14]/80 border-b border-cyan-500/15">
@@ -418,7 +451,7 @@
             </svg>
           </div>
           <span class="text-lg sm:text-xl font-bold tracking-tight">
-            Samiul Haque <span class="text-[#00e5ff] dark:text-[#00e5ff] not-italic font-extrabold">Utso</span>
+            Samiul Haque <span class="text-[#00e5ff] not-italic font-extrabold">Utso</span>
           </span>
         </a>
 
@@ -1074,8 +1107,70 @@
     </footer>
   </div>
 
+  <!-- ==================== UTSO AI ALWAYS-VISIBLE FLOATING DOCK ==================== -->
+  <div id="utsoAiDock">
+    <!-- Chat Window (শুরুতে বন্ধ থাকবে, বাটনে ক্লিক করলে খুলবে) -->
+    <div id="utsoAiWindow" class="hidden mb-3 w-[calc(100vw-28px)] sm:w-[365px] rounded-2xl bg-[#041428]/95 backdrop-blur-xl border border-[#00e5ff]/70 shadow-[0_0_32px_rgba(0,229,255,0.35)] overflow-hidden text-white">
+      <!-- Header -->
+      <div class="px-4 py-3 bg-gradient-to-r from-[#062240] to-[#08335c] border-b border-cyan-400/35 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#00e5ff]/15 border border-[#00e5ff]/70 overflow-hidden flex items-center justify-center shrink-0">
+            <img id="utsoAiHeaderAvatar" alt="Utso AI" class="w-full h-full object-cover hidden" />
+            <i id="utsoAiHeaderFallback" class="fa-solid fa-bolt text-sm text-[#00e5ff]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-display font-extrabold text-sm tracking-wide text-white">UTSO AI</h4>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 ai-online-dot"></span>
+            </div>
+            <p class="text-[10.5px] text-cyan-300">Smart AI • Electrical & General Chat</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="resetUtsoAiChat()" title="Clear Chat" class="w-7 h-7 rounded-lg hover:bg-cyan-400/15 text-cyan-300 text-xs transition">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button onclick="toggleUtsoAi()" title="Close" class="w-7 h-7 rounded-lg hover:bg-cyan-400/15 text-cyan-300 text-xs transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Body -->
+      <div id="utsoAiMessages" class="h-64 overflow-y-auto p-3.5 space-y-3 text-xs leading-relaxed"></div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 bg-[#031020] border-t border-cyan-400/20 flex gap-1.5 overflow-x-auto">
+        <button onclick="askUtsoAi('Skills')" class="shrink-0 px-2.5 py-1 rounded-full bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-[11px] font-semibold text-[#00e5ff] transition">⚡ Skills (13)</button>
+        <button onclick="askUtsoAi('Projects')" class="shrink-0 px-2.5 py-1 rounded-full bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-[11px] font-semibold text-[#00e5ff] transition">🚀 Projects</button>
+        <button onclick="askUtsoAi('Education')" class="shrink-0 px-2.5 py-1 rounded-full bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-[11px] font-semibold text-[#00e5ff] transition">🎓 Education</button>
+        <button onclick="askUtsoAi('1000W load calculation')" class="shrink-0 px-2.5 py-1 rounded-full bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-[11px] font-semibold text-[#00e5ff] transition">🔌 1000W Calc</button>
+        <button onclick="askUtsoAi('Contact')" class="shrink-0 px-2.5 py-1 rounded-full bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-[11px] font-semibold text-[#00e5ff] transition">📞 Contact</button>
+      </div>
+
+      <!-- Input Form -->
+      <form onsubmit="handleUtsoAiSubmit(event)" class="p-2.5 bg-[#041428] border-t border-cyan-400/30 flex items-center gap-2">
+        <input id="utsoAiInput" type="text" placeholder="যেকোনো প্রশ্ন করুন বা ওয়াট (যেমন: 1500W)..." autocomplete="off"
+          class="flex-1 bg-[#071f3b] border border-cyan-400/35 focus:border-[#00e5ff] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none" />
+        <button type="submit" aria-label="Send" class="cyan-glow-btn w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Trigger Pill Button (ওয়েবসাইটে ঢোকা মাত্রই এবং সবসময় দৃশ্যমান) -->
+    <button onclick="toggleUtsoAi()" aria-label="Open Utso AI"
+      class="utso-ai-fab flex items-center gap-2.5 px-3.5 py-2 rounded-full text-white cursor-pointer">
+      <span class="w-7 h-7 rounded-full bg-[#00e5ff]/20 border border-[#00e5ff] overflow-hidden flex items-center justify-center shrink-0">
+        <img id="utsoAiFabAvatar" alt="Utso AI" class="w-full h-full object-cover hidden" />
+        <i id="utsoAiFabFallback" class="fa-solid fa-bolt text-xs text-[#00e5ff]"></i>
+      </span>
+      <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider text-[#00e5ff]">UTSO AI</span>
+    </button>
+  </div>
+
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#041a33] border border-[#00e5ff] text-white text-xs font-semibold shadow-[0_0_20px_rgba(0,229,255,0.45)]">
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#041a33] border border-[#00e5ff] text-white text-xs font-semibold shadow-[0_0_20px_rgba(0,229,255,0.45)]">
     <i class="fa-solid fa-circle-check text-[#00e5ff]"></i>
     <span id="toastMessage">Done!</span>
   </div>
@@ -1198,7 +1293,7 @@
       </div>
       <div class="space-y-3 text-xs text-slate-200 mb-5">
         <p><strong class="text-[#00e5ff]">Qualification:</strong> Diploma in Engineering in Electrical Technology (Bogura Government Polytechnic Institute)</p>
-        <p><strong class="text-[#00e5ff]">Technical Skills:</strong> PLC, Motor Control, Power System, Electrical Wiring & Maintenance, AutoCAD, Computer Programming, Java, HTML, CSS, Controlling.</p>
+        <p><strong class="text-[#00e5ff]">Technical Skills:</strong> Computer Programming, Java, HTML, CSS, Hacking, Controlling, Electrical Wiring, Electrical Installation, Motor Control, PLC, AutoCAD, Electrical Maintenance, Power System.</p>
         <p><strong class="text-[#00e5ff]">Location:</strong> Bogura, Bangladesh</p>
       </div>
       <div class="flex flex-wrap justify-end gap-3">
@@ -1214,6 +1309,8 @@
   </div>
 
   <script>
+    const UTSO_AI_AVATAR = "https://i.postimg.cc/ZKGTcmdw/3d-ai-assistant-icon-artificial-intelligence-virtual-helper-logo-illustration-762678-41196.jpg";
+
     const projectsData = [
       {
         num: '01',
@@ -1337,13 +1434,20 @@ ABOUT ME:
 Passionate Electrical Technology Engineer with a strong interest
 in technology, innovation, and problem solving.
 
-TECHNICAL SKILLS:
-- Electrical Wiring & Electrical Installation
-- Motor Control & Industrial Panel Wiring
-- PLC (Programmable Logic Controller)
-- Power System & Electrical Maintenance
-- AutoCAD
-- Computer Programming, Java, HTML, CSS, Controlling
+TECHNICAL SKILLS (13):
+01. Computer Programming
+02. Java
+03. HTML
+04. CSS
+05. Hacking
+06. Controlling
+07. Electrical Wiring
+08. Electrical Installation
+09. Motor Control
+10. PLC
+11. AutoCAD
+12. Electrical Maintenance
+13. Power System
 
 PROJECTS:
 01. Automatic Street Light
@@ -1373,6 +1477,320 @@ PROJECTS:
         toast.classList.remove('flex');
       }, 3000);
     }
+
+    /* ==================== UTSO AI CHATBOT ENGINE ==================== */
+    const utsoChatHistory = [];
+    const UTSO_SKILLS_LIST = [
+      'Computer Programming',
+      'Java',
+      'HTML',
+      'CSS',
+      'Hacking',
+      'Controlling',
+      'Electrical Wiring',
+      'Electrical Installation',
+      'Motor Control',
+      'PLC',
+      'AutoCAD',
+      'Electrical Maintenance',
+      'Power System'
+    ];
+
+    function applyUtsoAiAvatars() {
+      const pairs = [
+        ['utsoAiFabAvatar', 'utsoAiFabFallback'],
+        ['utsoAiHeaderAvatar', 'utsoAiHeaderFallback']
+      ];
+      pairs.forEach(([imgId, iconId]) => {
+        const img = document.getElementById(imgId);
+        const icon = document.getElementById(iconId);
+        if (!img) return;
+        if (UTSO_AI_AVATAR && UTSO_AI_AVATAR.trim() !== '') {
+          img.src = UTSO_AI_AVATAR.trim();
+          img.onload = () => {
+            img.classList.remove('hidden');
+            if (icon) icon.classList.add('hidden');
+          };
+          img.onerror = () => {
+            img.classList.add('hidden');
+            if (icon) icon.classList.remove('hidden');
+          };
+        }
+      });
+    }
+
+    function aiAvatarHtml() {
+      if (UTSO_AI_AVATAR && UTSO_AI_AVATAR.trim() !== '') {
+        return `<img src="${UTSO_AI_AVATAR.trim()}" alt="Utso AI" class="w-7 h-7 rounded-full object-cover border border-[#00e5ff]/60 shrink-0 mt-0.5" onerror="this.outerHTML='<span class=\'w-7 h-7 rounded-full bg-[#00e5ff]/20 border border-[#00e5ff]/50 flex items-center justify-center text-[#00e5ff] shrink-0 mt-0.5\'><i class=\'fa-solid fa-robot text-[10px]\'></i></span>'" />`;
+      }
+      return `<span class="w-7 h-7 rounded-full bg-[#00e5ff]/20 border border-[#00e5ff]/50 flex items-center justify-center text-[#00e5ff] shrink-0 mt-0.5"><i class="fa-solid fa-robot text-[10px]"></i></span>`;
+    }
+
+    function initUtsoAiWelcome() {
+      utsoChatHistory.length = 0;
+      const box = document.getElementById('utsoAiMessages');
+      box.innerHTML = `
+        <div class="flex items-start gap-2">
+          ${aiAvatarHtml()}
+          <div class="bg-[#082442] border border-cyan-400/30 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-100">
+            আসসালামু আলাইকুম! আমি <strong>Utso AI</strong> 🤖⚡<br/>
+            ChatGPT-এর মতো যেকোনো সাধারণ জ্ঞান, কোডিং/প্রোগ্রামিং, পড়াশোনা বা দৈনন্দিন প্রশ্ন করতে পারেন—আবার Samiul Haque Utso-এর সব ১৩টি স্কিল, প্রজেক্ট বা ওয়াট/MCB হিসাবও জানতে পারেন!
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleUtsoAi() {
+      const win = document.getElementById('utsoAiWindow');
+      win.classList.toggle('hidden');
+      if (!win.classList.contains('hidden')) {
+        document.getElementById('utsoAiInput').focus();
+      }
+    }
+
+    function resetUtsoAiChat() {
+      initUtsoAiWelcome();
+    }
+
+    function appendAiBubble(htmlContent, isUser = false, id = null) {
+      const box = document.getElementById('utsoAiMessages');
+      const row = document.createElement('div');
+      if (id) row.id = id;
+      if (isUser) {
+        row.className = 'flex justify-end';
+        row.innerHTML = `<div class="bg-[#00e5ff] text-slate-950 font-semibold rounded-2xl rounded-tr-sm px-3 py-2 max-w-[82%]">${htmlContent}</div>`;
+      } else {
+        row.className = 'flex items-start gap-2';
+        row.innerHTML = `
+          ${aiAvatarHtml()}
+          <div class="bg-[#082442] border border-cyan-400/30 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-100 max-w-[85%] space-y-1">${htmlContent}</div>
+        `;
+      }
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      return row;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatChatbotResponse(rawText) {
+      const codeBlocks = [];
+      let safe = rawText.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre class="my-1.5 p-2 rounded-lg bg-[#031020] border border-cyan-400/30 text-[11px] text-cyan-200 overflow-x-auto"><code>${escapeHtml(code.trim())}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      safe = escapeHtml(safe);
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-cyan-950 text-[#00e5ff] text-[11px]">$1</code>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/\n/g, '<br/>');
+
+      codeBlocks.forEach((blockHtml, idx) => {
+        safe = safe.replace(`@@CODEBLOCK_${idx}@@`, blockHtml);
+      });
+
+      return safe;
+    }
+
+    function buildConversationContext(latestPrompt) {
+      const recentTurns = utsoChatHistory.slice(-6).map(item =>
+        `${item.role === 'user' ? 'User' : 'Utso AI'}: ${item.text}`
+      ).join('\n');
+
+      const systemInstruction =
+        "You are Utso AI, a helpful, smart conversational chatbot integrated into Samiul Haque Utso's portfolio website. " +
+        "Answer ANY general question just like a helpful AI assistant—clearly, accurately, and naturally in the same language as the user (Bangla or English). " +
+        "Also know that Samiul Haque Utso is an Electrical Technology Engineer from Bogura Government Polytechnic Institute with 13 skills (Computer Programming, Java, HTML, CSS, Hacking, Controlling, Electrical Wiring, Electrical Installation, Motor Control, PLC, AutoCAD, Electrical Maintenance, Power System).";
+
+      return `${systemInstruction}\n\n${recentTurns ? recentTurns + '\n' : ''}User: ${latestPrompt}\nUtso AI:`;
+    }
+
+    const OFFLINE_KB = [
+      {
+        keys: ['ওহম', 'ohm', 'ওহমের', 'v = ir', 'v=ir'],
+        reply: `⚡ **ওহমের সূত্র (Ohm's Law):**\nস্থির তাপমাত্রায় ও অন্যান্য ভৌত অবস্থা অপরিবর্তিত থাকলে কোনো পরিবাহীর মধ্য দিয়ে প্রবাহিত তড়িৎ প্রবাহ ($I$) ওই পরিবাহীর দুই প্রান্তের বিভব পার্থক্যের ($V$) সমানুপাতিক।\n\n• মূল সূত্র: **$V = I × R$**\n• কারেন্ট: **$I = V / R$**\n• রেজিস্ট্যান্স: **$R = V / I$**\n\nএখানে **V** = ভোল্টেজ (Volt), **I** = কারেন্ট (Ampere), এবং **R** = রেজিস্ট্যান্স (Ohm, Ω)।`
+      },
+      {
+        keys: ['ট্রান্সফরমার', 'transformer', 'ট্রান্সফার্মার'],
+        reply: `🔌 **ট্রান্সফরমার (Transformer):**\nএটি মিউচুয়াল ইন্ডাকশন (Mutual Induction) নীতিতে কাজ করে এবং ফ্রিকোয়েন্সি অপরিবর্তিত রেখে AC ভোল্টেজ ও কারেন্টের মান কমায় বা বাড়ায় (Step-Up বা Step-Down)।\n\n• **Primary Winding:** ইনপুট কয়েল যেখানে AC সাপ্লাই দেওয়া হয়।\n• **Secondary Winding:** আউটপুট কয়েল যেখানে লোড যুক্ত থাকে।\n• **Core:** সিলিকন স্টিল বা ল্যামিনেটেড কোর যা ম্যাগনেটিক ফ্লাক্স পরিবহন করে।`
+      },
+      {
+        keys: ['mcb', 'circuit breaker', 'সার্কিট ব্রেকার', 'ফিউজে', 'ফিউজ'],
+        reply: `🛡️ **MCB (Miniature Circuit Breaker):**\nওভারলোড (Overload) এবং শর্ট সার্কিট (Short Circuit) থেকে বৈদ্যুতিক তার ও যন্ত্রপাতিকে সুরক্ষা দেয়। ট্রিপ করলে পুনরায় অন করে ব্যবহার করা যায়।`
+      },
+      {
+        keys: ['earthing', 'আর্থিং', 'গ্রাউন্ডিং'],
+        reply: `🌍 **আর্থিং (Earthing):**\nবৈদ্যুতিক যন্ত্রপাতির বডিতে লিকেজ কারেন্ট বা ফল্ট কারেন্ট তৈরি হলে তা নিরাপদে মাটিতে পাঠিয়ে শক লাগার ঝুঁকি কমায়।`
+      },
+      {
+        keys: ['plc', 'পিএলসি'],
+        reply: `🏭 **PLC (Programmable Logic Controller):**\nইন্ডাস্ট্রিয়াল অটোমেশনে মেশিন, মোটর ও সেন্সর নিয়ন্ত্রণের জন্য ব্যবহৃত শক্তিশালী ইন্ডাস্ট্রিয়াল কন্ট্রোলার। সাধারণত Ladder Logic প্রোগ্রামিং ব্যবহার করা হয়।`
+      },
+      {
+        keys: ['star delta', 'স্টার ডেল্টা', 'স্টার-ডেল্টা'],
+        reply: `⚙️ **Star-Delta Starter:**\nবড় ৩-ফেজ ইন্ডাকশন মোটর চালুর সময় শুরুর উচ্চ কারেন্ট (Starting Current) কমাতে প্রথমে **Star** সংযোগে এবং গতি বাড়লে **Delta** সংযোগে চালানো হয়।`
+      },
+      {
+        keys: ['html', 'css', 'বাটন', 'button'],
+        reply: `💻 **HTML ও CSS বাটন উদাহরণ:**\n\`\`\`html\n<button class="neon-btn">Click Me</button>\n<style>\n.neon-btn {\n  padding: 10px 20px;\n  background: #00e5ff;\n  color: #031020;\n  border: none;\n  border-radius: 8px;\n  font-weight: bold;\n  cursor: pointer;\n}\n</style>\n\`\`\``
+      }
+    ];
+
+    function matchOfflineKnowledge(query) {
+      const lower = query.toLowerCase();
+      for (const item of OFFLINE_KB) {
+        if (item.keys.some(k => lower.includes(k))) {
+          return formatChatbotResponse(item.reply);
+        }
+      }
+      return null;
+    }
+
+    async function fetchExternalAiAnswer(promptText) {
+      const fullPrompt = buildConversationContext(promptText);
+
+      // Provider 1: Pollinations AI
+      try {
+        const controller1 = new AbortController();
+        const timer1 = setTimeout(() => controller1.abort(), 8000);
+        const res1 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}`, {
+          signal: controller1.signal
+        });
+        clearTimeout(timer1);
+        if (res1.ok) {
+          const text1 = (await res1.text()).trim();
+          if (text1 && text1.length > 1 && !text1.toLowerCase().includes('error code')) {
+            return formatChatbotResponse(text1);
+          }
+        }
+      } catch (_) {}
+
+      // Provider 2: DuckDuckGo Instant Answer
+      try {
+        const controller2 = new AbortController();
+        const timer2 = setTimeout(() => controller2.abort(), 5000);
+        const res2 = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(promptText)}&format=json&no_html=1&skip_disambig=1`, {
+          signal: controller2.signal
+        });
+        clearTimeout(timer2);
+        if (res2.ok) {
+          const data2 = await res2.json();
+          const summary = data2.AbstractText || (data2.RelatedTopics && data2.RelatedTopics[0] && data2.RelatedTopics[0].Text) || '';
+          if (summary && summary.trim().length > 2) {
+            return formatChatbotResponse(summary.trim());
+          }
+        }
+      } catch (_) {}
+
+      // Provider 3: Built-in Offline Knowledge Base
+      const localMatch = matchOfflineKnowledge(promptText);
+      if (localMatch) {
+        return localMatch;
+      }
+
+      return formatChatbotResponse(
+        `আপনার প্রশ্ন **"${promptText}"** পেয়েছি। এখন সরাসরি AI সার্ভার সংযোগ সীমিত থাকায় বিল্ট-ইন টপিক বা হিসাব ব্যবহার করুন:\n• **ওহমের সূত্র**, **ট্রান্সফরমার**, **MCB**, **আর্থিং**, **PLC**, **Star-Delta** বা **HTML বাটন** লিখুন\n• অথবা ওয়াট লিখুন (যেমন: **1500W**) অথবা **Skills / Projects / Education / Contact** লিখুন ⚡`
+      );
+    }
+
+    async function getUtsoAiReply(query) {
+      const q = query.toLowerCase().trim();
+
+      // 1. Electrical Watt Load / Current / MCB Calculator
+      const wattMatch = q.match(/(\d+(?:\.\d+)?)\s*(w|watt|watts|ওয়াট)/i);
+      if (wattMatch) {
+        const watts = parseFloat(wattMatch[1]);
+        const current = (watts / (220 * 0.85)).toFixed(2);
+        let mcb = '6A MCB';
+        let cable = '1.5 rm';
+        if (current > 6 && current <= 10) { mcb = '10A MCB'; cable = '1.5 rm'; }
+        else if (current > 10 && current <= 16) { mcb = '16A MCB'; cable = '2.5 rm'; }
+        else if (current > 16 && current <= 20) { mcb = '20A MCB'; cable = '4.0 rm'; }
+        else if (current > 20 && current <= 32) { mcb = '32A MCB'; cable = '6.0 rm'; }
+        else if (current > 32) { mcb = '40A+ MCB'; cable = '10.0 rm'; }
+
+        return `⚡ <strong>${watts}W লোড হিসাব (220V, PF 0.85):</strong><br/>
+        • আনুমানিক কারেন্ট: <strong>${current} A</strong><br/>
+        • সাজেস্টেড MCB: <strong>${mcb}</strong><br/>
+        • রেফারেন্স কেবল: <strong>${cable}</strong>`;
+      }
+
+      // 2. All 13 Technical Skills
+      if (q.includes('skill') || q.includes('দক্ষতা') || q.includes('স্কিল')) {
+        const itemsHtml = UTSO_SKILLS_LIST.map((s, i) =>
+          `${String(i + 1).padStart(2, '0')}. <strong>${s}</strong>`
+        ).join('<br/>');
+        return `⚡ <strong>Samiul Haque Utso-এর সব ১৩টি স্কিল:</strong><br/>${itemsHtml}`;
+      }
+
+      // 3. Projects
+      if (q.includes('project') || q.includes('প্রজেক্ট')) {
+        return `🚀 <strong>উল্লেখযোগ্য ৪টি প্রজেক্ট:</strong><br/>
+        01. Automatic Street Light (LDR Sensor)<br/>
+        02. Smart IoT Home Automation<br/>
+        03. Off-Grid/Hybrid Solar System<br/>
+        04. 3-Phase Industrial Motor Control Panel`;
+      }
+
+      // 4. Education
+      if (q.includes('edu') || q.includes('study') || q.includes('polytechnic') || q.includes('পড়াশোনা') || q.includes('শিক্ষা')) {
+        return `🎓 তিনি <strong>Bogura Government Polytechnic Institute</strong> থেকে <strong>Electrical Technology</strong> বিভাগে Diploma in Engineering সম্পন্ন করেছেন।`;
+      }
+
+      // 5. Contact
+      if (q.includes('contact') || q.includes('email') || q.includes('whatsapp') || q.includes('যোগাযোগ') || q.includes('নাম্বার')) {
+        return `📞 <strong>সরাসরি যোগাযোগ:</strong><br/>
+        • Email: <strong>shamiulhaqueutsho@gmail.com</strong><br/>
+        • WhatsApp: <strong>+8801705327418</strong><br/>
+        • Telegram: <strong>@sh_shamiul</strong><br/>
+        • Location: Bogura, Bangladesh`;
+      }
+
+      // 6. Greeting
+      if (q === 'hello' || q === 'hi' || q === 'হ্যালো' || q === 'সালাম' || q === 'আসসালামু আলাইকুম') {
+        return `আসসালামু আলাইকুম! আমি <strong>Utso AI</strong> 🤖⚡। ChatGPT-এর মতো যেকোনো সাধারণ প্রশ্ন করতে পারেন, ওয়াট লিখে কারেন্ট/MCB হিসাব করতে পারেন, অথবা Samiul Haque Utso-এর ১৩টি স্কিল ও প্রজেক্ট সম্পর্কে জানতে পারেন।`;
+      }
+
+      // 7. General ChatGPT-style Q&A + Offline Knowledge Base
+      return await fetchExternalAiAnswer(query);
+    }
+
+    async function askUtsoAi(text) {
+      utsoChatHistory.push({ role: 'user', text });
+      appendAiBubble(escapeHtml(text), true);
+
+      const typingId = 'utsoTyping_' + Date.now();
+      appendAiBubble('<span class="text-cyan-300"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Utso AI উত্তর তৈরি করছে...</span>', false, typingId);
+
+      const replyHtml = await getUtsoAiReply(text);
+      const typingEl = document.getElementById(typingId);
+      if (typingEl) typingEl.remove();
+
+      appendAiBubble(replyHtml, false);
+      const plainReply = replyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      utsoChatHistory.push({ role: 'assistant', text: plainReply });
+    }
+
+    function handleUtsoAiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('utsoAiInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      askUtsoAi(val);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyUtsoAiAvatars();
+      initUtsoAiWelcome();
+    });
   </script>
 </body>
 </html>
